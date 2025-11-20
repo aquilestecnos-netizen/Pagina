@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tareas Escolares - Laboratorio de Hardware</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* ======== FONDO ANIMADO ======== */
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #001f3f, #003366, #004d99);
+      background-size: 400% 400%;
+      animation: fondoMovimiento 15s ease infinite;
+      color: #f0f0f0;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    @keyframes fondoMovimiento {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* ======== PARTICULAS / CANVAS ======== */
+    #circuit-background{
+      position: fixed;
+      top:0; left:0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    /* ======== ICONOS FLOTANTES ======== */
+    .floating-icons {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .floating-icons i {
+      position: absolute;
+      font-size: 2rem;
+      color: rgba(0,255,255,0.15);
+      animation: float 15s linear infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(100vh) rotate(180deg); }
+      100% { transform: translateY(0) rotate(360deg); }
+    }
+
+    /* ======== IMAGENES FLOTANTES ======== */
+    .floating-images {
+      position: fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .floating-images img {
+      position: absolute;
+      width: 80px;
+      opacity: 0.15;
+      animation: floatImage linear infinite;
+    }
+
+    @keyframes floatImage {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(80vh) rotate(180deg); }
+      100% { transform: translateY(0) rotate(360deg); }
+    }
+
+    /* ======== TITULOS ANIMADOS ======== */
+    h1, h2, h3 {
+      color: #ffffff;
+      animation: textoBrillante 3s infinite alternate;
+    }
+
+    @keyframes textoBrillante {
+      0% { text-shadow: 0 0 5px #00ffff, 0 0 10px #00ffff; }
+      50% { text-shadow: 0 0 15px #00ffff, 0 0 25px #00ffff; }
+      100% { text-shadow: 0 0 5px #00ffff, 0 0 10px #00ffff; }
+    }
+
+    /* ======== SECCIONES ======== */
+    header, section {
+      text-align: center;
+      padding: 60px 30px;
+      position: relative;
+      z-index: 2;
+    }
+
+    header {
+      background: rgba(0, 0, 0, 0.35);
+      border-bottom: 2px solid rgba(255,255,255,0.1);
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.3);
+      border-radius: 0 0 30px 30px;
+    }
+
+    p {
+      color: #dcdcdc;
+      line-height: 1.6;
+    }
+
+    /* ======== BOTONES ======== */
+    .btn-1 {
+      display: inline-block;
+      background: #00aaff;
+      color: white;
+      padding: 12px 25px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      margin-top: 20px;
+      box-shadow: 0 4px 10px rgba(0, 170, 255, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .btn-1:hover {
+      background: #007acc;
+      box-shadow: 0 6px 15px rgba(0, 170, 255, 0.5);
+      transform: translateY(-3px);
+    }
+
+    /* ======== TARJETAS ======== */
+    .coffee-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+      justify-items: center;
+      margin-top: 30px;
+    }
+
+    .coffee-1 {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 25px;
+      border-radius: 15px;
+      width: 300px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      backdrop-filter: blur(8px);
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .coffee-1::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(0,255,255,0.2) 0%, transparent 60%);
+      transform: scale(0);
+      transition: transform 0.4s ease;
+      pointer-events: none;
+    }
+
+    .coffee-1:hover::after {
+      transform: scale(1);
+    }
+
+    .coffee-1:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 8px 25px rgba(0,255,255,0.3);
+    }
+
+    .coffee-1 h3 {
+      color: #00e6e6;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 1.1rem;
+    }
+
+    .coffee-1 p {
+      color: #e0e0e0;
+      font-size: 0.95rem;
+    }
+
+    /* ======== TRANSICIONES ENTRE SECCIONES ======== */
+    .hidden {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+    }
+
+    .visible {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 0.6s ease;
+      position: relative;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* ======== FOOTER ======== */
+    footer {
+      background: linear-gradient(180deg, rgba(0,0,0,0.5), rgba(0,30,60,0.9));
+      padding: 40px 20px;
+      text-align: center;
+      color: #b0dfff;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+      position: relative;
+      z-index: 2;
+    }
+
+    footer h3 {
+      margin-bottom: 15px;
+      color: #00bfff;
+      font-size: 1.2rem;
+    }
+
+    .footer-icons {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      margin: 20px 0;
+    }
+
+    .footer-icons a {
+      color: #00ffff;
+      font-size: 1.5rem;
+      transition: transform 0.3s ease, color 0.3s ease;
+      text-decoration: none;
+    }
+
+    .footer-icons a:hover {
+      color: #ffffff;
+      transform: scale(1.2);
+    }
+
+    footer p {
+      font-size: 0.9rem;
+      color: #cfe8ff;
+    }
+
+    /* ======== RESPONSIVE ======== */
+    @media (max-width: 700px) {
+      .coffee-group {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Fondo partículas -->
+  <canvas id="circuit-background"></canvas>
+
+  <!-- Iconos flotantes -->
+  <div class="floating-icons">
+    <i class="fa-solid fa-microchip" style="left:10%; top:5%; animation-duration:12s;"></i>
+    <i class="fa-solid fa-network-wired" style="left:80%; top:20%; animation-duration:18s;"></i>
+    <i class="fa-solid fa-cogs" style="left:50%; top:10%; animation-duration:20s;"></i>
+    <i class="fa-solid fa-laptop-code" style="left:30%; top:50%; animation-duration:16s;"></i>
+    <i class="fa-solid fa-book" style="left:70%; top:70%; animation-duration:22s;"></i>
+  </div>
+
+  <!-- Imagenes flotantes -->
+  <div class="floating-images">
+    <img src="images/chip1.png" style="left:5%; top:10%; animation-duration:20s;">
+    <img src="images/chip2.png" style="left:70%; top:30%; animation-duration:25s;">
+    <img src="images/laptop.png" style="left:40%; top:60%; animation-duration:22s;">
+    <img src="images/placa.png" style="left:20%; top:40%; animation-duration:28s;">
+  </div>
+
+  <!-- ===== INICIO ===== -->
+  <header id="inicio-section" class="visible">
+    <div class="header-content container">
+      <h1>Portafolio Digital - Laboratorio de Hardware</h1>
+      <p>En esta sección se podrán encontrar todos los trabajos y proyectos realizados durante el transcurso del año.</p>
+      <a href="#" id="ver-trabajos" class="btn-1">Ver Trabajos</a>
+      <a href="#" id="ver-videos" class="btn-1">Ver Videos</a>
+    </div>
+  </header>
+
+  <!-- ===== TRABAJOS ===== -->
+  <section id="trabajos-section" class="hidden">
+    <h2>Trabajos del Año</h2>
+    <p>Lista de actividades y tareas entregadas durante el ciclo escolar.</p>
+
+    <div class="coffee-group">
+      <div class="coffee-1">
+        <h3><i class="fa-solid fa-microchip"></i> Plan de mantenimiento</h3>
+        <p>El trabajo presenta un plan de mantenimiento informático con propuestas de actualización, capacitación y optimización de equipos.</p>
+        <a href="https://example.com/plan-mantenimiento.pdf" class="btn-1" target="_blank">Ver Trabajo</a>
+      </div>
+
+      <div class="coffee-1">
+        <h3><i class="fa-solid fa-network-wired"></i> Instalación de la red</h3>
+        <p>El trabajo explica los aspectos esenciales del armado de redes informáticas, comparando equipos como hubs y switches, y detallando las categorías y características técnicas de los cables de red.</p>
+        <a href="https://example.com/cables-red.pdf" class="btn-1" target="_blank">Ver Trabajo</a>
+      </div>
+
+      <div class="coffee-1">
+        <h3><i class="fa-solid fa-laptop-code"></i> Manual de instalación de Windows</h3>
+        <p>El trabajo presenta el paso a paso y los detalles a tener en cuenta a la hora de realizar la instalación de Windows.</p>
+        <a href="https://example.com/manual-windows.pdf" class="btn-1" target="_blank">Ver Trabajo</a>
+      </div>
+
+      <div class="coffee-1">
+        <h3><i class="fa-solid fa-book"></i> Manual de notebooks</h3>
+        <p>El trabajo trata sobre el funcionamiento, componentes y mantenimiento técnico de las notebooks, explicados de forma práctica para aprender a repararlas y diagnosticarlas.</p>
+        <a href="https://example.com/manual-notebooks.pdf" class="btn-1" target="_blank">Ver Trabajo</a>
+      </div>
+    </div>
+
+    <a href="#" id="volver-inicio" class="btn-1">Volver al inicio</a>
+  </section>
+
+  <!-- ===== VIDEOS ===== -->
+  <section id="videos-section" class="hidden">
+    <h2>Videos Tutoriales</h2>
+    <p>Lista de tutoriales en video sobre hardware y software.</p>
+
+    <div class="coffee-group" style="display:flex; justify-content:center; gap:25px; flex-wrap:wrap;">
+      <div class="coffee-1" style="width:300px;">
+        <h3><i class="fa-solid fa-video"></i> Armado de PC</h3>
+        <p>Video paso a paso mostrando cómo armar una computadora correctamente.</p>
+        <a href="https://youtu.be/_r89EVRMWJE?si=a7P65-pffMTahwBn" class="btn-1" target="_blank">Ver Video</a>
+      </div>
+
+      <div class="coffee-1" style="width:300px;">
+        <h3><i class="fa-solid fa-video"></i> Instalación de Microsoft Office</h3>
+        <p>Video demostrativo sobre la instalación correcta de Microsoft Office en equipos.</p>
+        <a href="https://youtu.be/ydYTaPXpJVg?si=5J3PVvAmQvziBIAk" class="btn-1" target="_blank">Ver Video</a>
+      </div>
+
+      <div class="coffee-1" style="width:300px;">
+        <h3><i class="fa-solid fa-video"></i> ¿Cómo utilizar Excel?</h3>
+        <p>Video tutorial que enseña las funciones básicas y manejo de Excel.</p>
+        <a href="https://youtu.be/9O36-LMxZ7Y?si=RVIERUCv5_6p3rlo" class="btn-1" target="_blank">Ver Video</a>
+      </div>
+    </div>
+
+    <a href="#" id="volver-inicio-videos" class="btn-1">Volver al inicio</a>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <h3>Laboratorio de Hardware - 2025</h3>
+    <div class="footer-icons">
+      <a href="#" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+      <a href="#" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+      <a href="#" title="Correo"><i class="fa-solid fa-envelope"></i></a>
+    </div>
+    <p>Creado por <strong>Barrera Luana y Aguirrezabala Sol</strong> | Proyecto escolar</p>
+    <p>Escuela Técnica • Materia: Laboratorio de Hardware</p>
+  </footer>
+
+  <!-- ===== SCRIPT ===== -->
+  <script>
+    const inicio = document.getElementById("inicio-section");
+    const trabajos = document.getElementById("trabajos-section");
+    const videos = document.getElementById("videos-section");
+    const verTrabajos = document.getElementById("ver-trabajos");
+    const verVideos = document.getElementById("ver-videos");
+    const volverInicio = document.getElementById("volver-inicio");
+    const volverInicioVideos = document.getElementById("volver-inicio-videos");
+
+    function mostrarSeccion(origen, destino) {
+      origen.classList.remove("visible");
+      origen.classList.add("hidden");
+      setTimeout(() => {
+        destino.classList.remove("hidden");
+        destino.classList.add("visible");
+        window.scrollTo(0, 0);
+      }, 600);
+    }
+
+    verTrabajos.addEventListener("click", e => { e.preventDefault(); mostrarSeccion(inicio, trabajos); });
+    verVideos.addEventListener("click", e => { e.preventDefault(); mostrarSeccion(inicio, videos); });
+    volverInicio.addEventListener("click", e => { e.preventDefault(); mostrarSeccion(trabajos, inicio); });
+    volverInicioVideos.addEventListener("click", e => { e.preventDefault(); mostrarSeccion(videos, inicio); });
+
+    const canvas = document.getElementById('circuit-background');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    for(let i=0;i<150;i++){
+      particles.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        vx: (Math.random()-0.5)*1.2,
+        vy: (Math.random()-0.5)*1.2,
+        size: Math.random()*2+1
+      });
+    }
+
+    function animate(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle='rgba(0,255,255,0.7)';
+      particles.forEach(p=>{
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+        ctx.fill();
+        p.x+=p.vx;
+        p.y+=p.vy;
+        if(p.x<0||p.x>canvas.width) p.vx*=-1;
+        if(p.y<0||p.y>canvas.height) p.vy*=-1;
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    window.addEventListener('resize',()=>{
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+
+</body>
+</html>
